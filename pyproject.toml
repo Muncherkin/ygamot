@@ -1,13 +1,14 @@
 [project]
 name = "ygamot"
-version = "0.1.0"
-description = "Y'all got any more of them... in your terminal."
+version = "0.2.0"
+description = "Y'all got any more of them: caption the meme from your terminal."
 readme = "README.md"
 authors = [
     { name = "Axel Andersson", email = "axel.so.andersson@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "pillow>=13.0.0",
     "pyfiglet>=1.0.4",
 ]
 
