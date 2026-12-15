@@ -2,20 +2,13 @@
 
 > **Y'all got any more of them...**
 
-A tiny CLI that prints the "y'all got any more of them" meme caption in big ASCII letters, with a twitchy little guy for company.
+A tiny CLI that captions the "y'all got any more of them" meme with whatever you crave, saves it as a PNG and opens it. Or, with `--ascii`, draws the same picture as ASCII art that fits your terminal window.
 
+```sh
+ygamot "green builds"
 ```
-$ ygamot "green builds"
-Y'ALL GOT ANY MORE OF THEM
-             _____ _____  ______ ______ _   _   ____  _    _ _____ _      _____   _____
-            / ____|  __ \|  ____|  ____| \ | | |  _ \| |  | |_   _| |    |  __ \ / ____|
-           | |  __| |__) | |__  | |__  |  \| | | |_) | |  | | | | | |    | |  | | (___
-   \|//    | | |_ |  _  /|  __| |  __| | . ` | |  _ <| |  | | | | | |    | |  | |\___ \
-  (o.O)    | |__| | | \ \| |____| |____| |\  | | |_) | |__| |_| |_| |____| |__| |____) |
-  /|  |\~   \_____|_|  \_\______|______|_| \_| |____/ \____/|_____|______|_____/|_____/
-   |__|
-   /  \
-```
+
+The template image is not part of this repo. It is downloaded from imgflip on first run and cached in `~/.cache/ygamot/`. Use `--template` to caption any other picture.
 
 ## Install
 
@@ -28,31 +21,31 @@ Or from a checkout: `uv tool install .` (or just `uv run ygamot "..."`).
 ## Usage
 
 ```sh
-ygamot "free samples"                      # the classic
+ygamot "free samples"                      # caption, save, open
 ygamot cookies --need 5                    # how bad do you need it (1-5)
-ygamot "pull requests" -f crusty -s        # different font, plus a stage direction
-ygamot snacks --twitch                     # animate for 3 seconds (--twitch 10 for longer)
-ygamot dopamine --rainbow -w those         # "...OF THOSE", in every color
-ygamot --random                            # let it pick your craving
-ygamot sleep --copy                        # copy the plain text to the clipboard
-ygamot "RAM" --preview                     # see it in every preset font
+ygamot "pull requests" -f comic -s         # different font, plus a stage direction
+ygamot dopamine --rainbow --deep-fry       # crispy rainbow
+ygamot snacks --twitch                     # shaky animated GIF
+ygamot sleep -o ~/Desktop/sleep.png        # save somewhere specific
+ygamot --random --copy                     # random craving, straight to the clipboard
+ygamot "merge approvals" --ascii           # ASCII art, fit to the window
+ygamot RAM --ascii --twitch 5 -f crusty    # animated, in the terminal
 ```
 
 | Flag | What it does |
 |---|---|
-| `-f, --font FONT` | Font preset (see `--list-fonts`) or any figlet font name (`--all-fonts`). Default `loud`. |
-| `-H, --header-font FONT` | Render the "Y'ALL GOT ANY MORE OF" line in big letters too. |
+| `-f, --font FONT` | Image: `impact` (default), `thicc`, `comic`, `papyrus`, `marker`, `chalk`, `typewriter`, `fancy`, `spooky`, `handwritten`, or a path to a font file. With `--ascii`: a figlet preset (`loud`, `crusty`, `shady`, `bubbly`, `galaxy`, ...) or any figlet font. `--list-fonts` shows them all. |
 | `-w, --word` | `them`, `those` or `that`. |
-| `-n, --need 1-5` | Desperation. Stretches the MOOOORE, adds pleading, makes it shake. |
-| `-s, --scratch` | Adds a stage direction, like `*scratches arm*`. |
-| `-t, --twitch [SECONDS]` | Animated, twitchy output. |
+| `-n, --need 1-5` | Desperation. Stretches the MOOOORE, adds pleading, shakes harder with `--twitch`. |
+| `-s, --scratch` | Adds a stage direction, like `*scratches neck*`. |
+| `-t, --twitch [SECONDS]` | Shake it. An animated GIF, or a terminal animation with `--ascii`. |
+| `-d, --deep-fry` | Crispy. |
 | `-r, --random` | Picks a craving for you. |
 | `-k, --keep-case` | Don't shout the message. |
-| `--no-guy` | Leave the little guy out of it. |
-| `-c, --color` / `--rainbow` / `--no-color` | Colors. `NO_COLOR` and piping also turn color off. |
-| `--copy` | Copy the plain text output to the clipboard. |
-| `--width N` | Max output width (default: terminal width). |
-
-### Font presets
-
-`classic`, `loud`, `slanted`, `tiny`, `crusty`, `shady`, `bubbly`, `chunky`, `fancy`, `bloody`, `galaxy`, `3d`, `graffiti`, `digital`, `boxy`
+| `-c, --color` / `--rainbow` | Caption color. |
+| `-o, --out PATH` | Where to save. Default: a temp folder. |
+| `--no-open` | Save it and print the path, don't open it. |
+| `--copy` | Copy the image (or the ASCII text) to the clipboard. |
+| `--template PATH\|URL` | Caption another image. |
+| `-a, --ascii` | ASCII art in the terminal, in true color. `--width`/`--height` override the window size, `--no-color` (or piping, or `NO_COLOR`) gives plain characters. |
+| `-H, --header-font FONT` | With `--ascii`: big figlet letters for the top line too, if they fit. |
