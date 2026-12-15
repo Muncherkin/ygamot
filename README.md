@@ -30,6 +30,8 @@ ygamot sleep -o ~/Desktop/sleep.png        # save somewhere specific
 ygamot --random --copy                     # random craving, straight to the clipboard
 ygamot "merge approvals" --ascii           # ASCII art, fit to the window
 ygamot RAM --ascii --twitch 5 -f crusty    # animated, in the terminal
+ygamot "green builds" -b                   # solid █ blocks instead of characters
+ygamot "green builds" --style half         # ▀ half blocks, twice the detail
 ```
 
 | Flag | What it does |
@@ -48,4 +50,5 @@ ygamot RAM --ascii --twitch 5 -f crusty    # animated, in the terminal
 | `--copy` | Copy the image (or the ASCII text) to the clipboard. |
 | `--template PATH\|URL` | Caption another image. |
 | `-a, --ascii` | ASCII art in the terminal, in true color. `--width`/`--height` override the window size, `--no-color` (or piping, or `NO_COLOR`) gives plain characters. |
+| `--style ascii\|block\|half` | Terminal drawing style. `ascii`: characters by brightness. `block` (or `-b`): solid `█` in each pixel's color, `░▒▓█` shading without color. `half`: `▀` half blocks, two pixels per cell. `block` and `half` imply `--ascii`. |
 | `-H, --header-font FONT` | With `--ascii`: big figlet letters for the top line too, if they fit. |

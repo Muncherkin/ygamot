@@ -10,6 +10,8 @@ from PIL import Image
 # Dark to light. The terminal background is usually dark, so dense chars = bright pixels.
 RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
 CELL_ASPECT = 0.5  # a terminal cell is about twice as tall as it is wide
+SHADES = " ░▒▓█"  # block style without color
+STYLES = ("ascii", "block", "half")
 RAINBOW = [(255, 60, 60), (255, 150, 0), (255, 230, 0), (70, 220, 70), (60, 180, 255), (150, 90, 255)]
 
 
@@ -18,6 +20,7 @@ class Cell:
     ch: str
     rgb: tuple[int, int, int]
     text: bool = False  # caption cells get drawn bold on black
+    bg: tuple[int, int, int] | None = None  # half style: the lower pixel
 
 
 def grid_size(img_w: int, img_h: int, cols: int, rows: int) -> tuple[int, int]:
@@ -30,17 +33,32 @@ def grid_size(img_w: int, img_h: int, cols: int, rows: int) -> tuple[int, int]:
     return max(w, 1), max(h, 1)
 
 
-def rasterize(img: Image.Image, cols: int, rows: int) -> list[list[Cell]]:
+def shade(ramp: str, rgb: tuple[int, int, int]) -> str:
+    r, g, b = rgb
+    lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    return ramp[min(len(ramp) - 1, int(lum * len(ramp)))]
+
+
+def rasterize(img: Image.Image, cols: int, rows: int, style: str, color: bool) -> list[list[Cell]]:
+    """One cell per character. ascii: a character by brightness. block: a solid block in the
+    pixel's color (or shading without color). half: two pixels per cell, top as ▀, bottom as background."""
+    if style == "half" and not color:
+        style = "block"  # half blocks mean nothing without color
     w, h = grid_size(img.width, img.height, cols, rows)
-    small = img.convert("RGB").resize((w, h), Image.LANCZOS)
-    px = small.load()
+    px_h = h * 2 if style == "half" else h
+    px = img.convert("RGB").resize((w, px_h), Image.LANCZOS).load()
     grid = []
     for y in range(h):
         row = []
         for x in range(w):
-            r, g, b = px[x, y]
-            lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-            row.append(Cell(RAMP[min(len(RAMP) - 1, int(lum * len(RAMP)))], (r, g, b)))
+            if style == "half":
+                row.append(Cell("▀", px[x, 2 * y], bg=px[x, 2 * y + 1]))
+            elif style == "block":
+                rgb = px[x, y]
+                row.append(Cell("█" if color else shade(SHADES, rgb), rgb))
+            else:
+                rgb = px[x, y]
+                row.append(Cell(shade(RAMP, rgb), rgb))
         grid.append(row)
     return grid
 
@@ -109,6 +127,10 @@ def to_ansi(grid, color: bool, indent: int = 0) -> str:
             elif c.text:
                 r, g, b = c.rgb
                 parts.append(f"\033[1;38;2;{r};{g};{b};48;2;0;0;0m{c.ch}\033[0m")
+            elif c.bg:
+                r, g, b = c.rgb
+                br, bgg, bb = c.bg
+                parts.append(f"\033[38;2;{r};{g};{b};48;2;{br};{bgg};{bb}m{c.ch}")
             else:
                 r, g, b = c.rgb
                 parts.append(f"\033[38;2;{r};{g};{b}m{c.ch}")
@@ -131,8 +153,9 @@ def render(
     fill,
     rainbow: bool,
     color: bool,
+    style: str = "ascii",
 ) -> str:
-    grid = rasterize(img, cols, rows)
+    grid = rasterize(img, cols, rows, style, color)
     h, w = len(grid), len(grid[0])
 
     head, head_fig = caption_lines(top, header_font, w, max(1, h // 4))

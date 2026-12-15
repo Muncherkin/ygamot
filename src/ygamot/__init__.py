@@ -153,6 +153,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     asc = p.add_argument_group("terminal")
     asc.add_argument("-a", "--ascii", action="store_true", help="draw it as ASCII art, fit to the terminal window")
+    asc.add_argument("--style", choices=ascii_art.STYLES, default="ascii",
+                     help="ascii: characters (default). block: solid █ blocks. half: ▀ half blocks, twice the detail")
+    asc.add_argument("-b", "--blocks", dest="style", action="store_const", const="block", help="same as --style block")
     asc.add_argument("-H", "--header-font", metavar="FONT", help="figlet font for the top line too (if it fits)")
     asc.add_argument("--width", type=int, help="columns to use (default: window width)")
     asc.add_argument("--height", type=int, help="rows to use (default: window height)")
@@ -179,7 +182,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.print_usage(sys.stderr)
         sys.exit("ygamot: need a message. what do you need more of?")
 
-    (run_ascii if args.ascii else run_image)(args)
+    terminal = args.ascii or args.style != "ascii"  # --blocks / --style imply terminal output
+    (run_ascii if terminal else run_image)(args)
 
 
 def frame_maker(args: argparse.Namespace, top: str, bottom: str, small: str, with_text: bool):
@@ -242,7 +246,7 @@ def run_ascii(args: argparse.Namespace) -> None:
     def draw(i: int) -> str:
         return ascii_art.render(
             frame(i), top, bottom, small, cols=cols, rows=rows, font=figlet,
-            header_font=header, fill=fill, rainbow=args.rainbow, color=color,
+            header_font=header, fill=fill, rainbow=args.rainbow, color=color, style=args.style,
         )
 
     if args.twitch and tty:
@@ -273,7 +277,7 @@ def run_ascii(args: argparse.Namespace) -> None:
     if args.copy:
         plain = ascii_art.render(
             frame(0), top, bottom, small, cols=cols, rows=rows, font=figlet,
-            header_font=header, fill=fill, rainbow=False, color=False,
+            header_font=header, fill=fill, rainbow=False, color=False, style=args.style,
         )
         copy_text(plain)
 
