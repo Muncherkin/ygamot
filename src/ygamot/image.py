@@ -241,8 +241,14 @@ def open_file(path: Path) -> None:
 def copy_image(path: Path) -> bool:
     if sys.platform == "darwin":
         kind = "GIFf" if path.suffix == ".gif" else "PNGf"
-        script = f'set the clipboard to (read (POSIX file "{path}") as «class {kind}»)'
-        return subprocess.run(["osascript", "-e", script], check=False).returncode == 0
+        # The path goes in as an argument, never into the script text.
+        script = [
+            "on run argv",
+            f"set the clipboard to (read (POSIX file (item 1 of argv)) as «class {kind}»)",
+            "end run",
+        ]
+        args = ["osascript"] + [x for line in script for x in ("-e", line)] + [str(path.resolve())]
+        return subprocess.run(args, check=False).returncode == 0
     for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard", "-t", "image/png"]):
         if subprocess.run(["which", cmd[0]], capture_output=True).returncode == 0:
             subprocess.run(cmd, input=path.read_bytes(), check=False)
