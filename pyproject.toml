@@ -1,0 +1,19 @@
+[project]
+name = "ygamot"
+version = "0.1.0"
+description = "Y'all got any more of them... in your terminal."
+readme = "README.md"
+authors = [
+    { name = "Axel Andersson", email = "axel.so.andersson@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pyfiglet>=1.0.4",
+]
+
+[project.scripts]
+ygamot = "ygamot:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
